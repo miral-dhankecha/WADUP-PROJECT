@@ -1,0 +1,7 @@
+<!DOCTYPE html><html data-def="light"><head><meta charset="utf-8"><title>Loyalty Card - {{ $c->name }}</title><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Poppins:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head><body style="background:#e9e2d2">
+@php $m=\App\Models\Customer::needed()<=3?3:3;$until=$c->joined_on->copy()->addMonths(3);@endphp
+<div class="noprint" style="text-align:center;padding:14px"><button class="btn" onclick="print()">🖨 Print this card</button> <a class="btn gray" href="javascript:close()">Close</a></div>
+<div class="lcard"><h3>Celestial Dynasty Loyalty Card</h3>
+<div class="lf"><img src="{{ asset('images/logo.png') }}"><div>Member Name:<div class="ln">{{ $c->name }}</div></div><div>Phone:<div class="ln">{{ $c->phone }}</div></div><div>📅 Valid for <i>3 months</i> from {{ $c->joined_on->format('d M Y') }}<br>(till {{ $until->format('d M Y') }})</div></div>
+<div class="ls">@for($i=0;$i<$need;$i++)<div class="s {{ $i<$c->stamps?'on':'' }}">@if($i>=$c->stamps)Visit {{ $i+1 }}@endif</div>@endfor</div>
+<div class="rw">{{ $need }} stamps: 1 complimentary plate + free phone charging that day</div><div class="tm">Stamps only with paid bill &nbsp;|&nbsp; Reward applies to previously ordered items &nbsp;|&nbsp; Charging is complimentary that visit only</div></div></body></html>

@@ -1,0 +1,9 @@
+@extends('layouts.portal')@section('title','Stamp Cards')@section('content')
+<p class="note">Current offer: <b>{{ $need }} stamps</b> = 1 free plate + free charging that day. Goal rises 3 → 5 → 7 → 10 every 3 months. Print the card for the customer and stamp it on every visit — the customer keeps their own record.</p>
+<form method="post" class="filters" action="{{ url('reception/loyalty') }}">@csrf<input name="name" placeholder="Customer name" value="{{ old('name') }}"><input name="phone" placeholder="10-digit phone" value="{{ old('phone') }}"><button class="btn">+ New Card</button></form>
+<form class="filters" method="get"><input name="q" placeholder="Search name / phone" value="{{ request('q') }}"><button class="btn">Search</button></form>
+<div class="tw"><table><tr><th>Customer</th><th>Phone</th><th>Stamps</th><th>Rewards used</th><th>Action</th></tr>
+@forelse($rows as $r)<tr><td>{{ $r->name }}</td><td>{{ $r->phone }}</td><td>@for($i=0;$i<$need;$i++)<i class="dot {{ $i<$r->stamps?'on':'' }}"></i>@endfor <small>{{ $r->stamps }}/{{ $need }}</small></td><td>{{ $r->redeemed }}</td>
+<td><div class="inl"><form method="post" action="{{ url('reception/loyalty/'.$r->id.'/stamp') }}">@csrf<button class="btn sm">+ Stamp</button></form>@if($r->stamps>=$need)<form method="post" action="{{ url('reception/loyalty/'.$r->id.'/redeem') }}">@csrf<button class="btn sm gold">🎁 Redeem</button></form>@endif
+<a class="btn sm line" target="_blank" href="{{ url('reception/loyalty/'.$r->id.'/card') }}">🖨 Print card</a>@if(session('role')=='admin')<form method="post" action="{{ url('reception/loyalty/'.$r->id) }}" onsubmit="return confirm('Delete card?')">@csrf @method('DELETE')<button class="btn sm red">Delete</button></form>@endif</div></td></tr>
+@empty<tr><td colspan="5">No cards yet.</td></tr>@endforelse</table></div>{{ $rows->links() }}@endsection

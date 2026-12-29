@@ -1,0 +1,10 @@
+@extends('layouts.portal')@section('title','Leave Approvals')@section('content')
+<div class="grid2"><div class="panel"><h3>Leave rule</h3><p>At most <b>{{ $team['cap'] }}</b> of {{ $team['total'] }} staff (25%) may be on leave on the same day, so <b>75% attendance</b> stays compulsory. Tuesdays and holidays are already closed and are not counted. You can <b>approve or reject</b> every request below.</p></div>
+<div class="panel" style="text-align:center"><h3>👥 Team today</h3><div class="donut" data-p="{{ $team['pct'] }}" style="--p:{{ $team['pct'] }}"><b>{{ $team['pct'] }}%</b></div><small>{{ $team['present'] }} of {{ $team['total'] }} present · {{ $team['off'] }} on leave</small></div></div>
+<div class="panel tw"><h3>⏳ Pending requests ({{ $pending->count() }})</h3><table><tr><th>Staff</th><th>Dates</th><th>Days</th><th>Type &amp; reason</th><th>Decision</th></tr>
+@forelse($pending as $l)<tr><td>{{ $l->employee?->name }}<br><small>{{ $l->emp_id }} · {{ $l->employee?->label() }}</small></td><td>{{ $l->from_date->format('d M') }} → {{ $l->to_date->format('d M Y') }}</td><td>{{ $l->days }}</td><td><span class="tag o">{{ $l->type }}</span><br>{{ $l->reason }}</td>
+<td><div class="inl"><form method="post" action="{{ url('admin/leaves/'.$l->id.'/approve') }}">@csrf<button class="btn sm">✔ Approve</button></form><form method="post" action="{{ url('admin/leaves/'.$l->id.'/reject') }}">@csrf<button class="btn sm red">✖ Reject</button></form></div></td></tr>
+@empty<tr><td colspan="5">No pending requests.</td></tr>@endforelse</table></div>
+@include('partials.calendar')
+@include('partials.planner')
+<div class="panel tw"><h3>History</h3><table><tr><th>Staff</th><th>Dates</th><th>Days</th><th>Status</th><th>Decided by</th></tr>@forelse($history as $l)<tr><td>{{ $l->employee?->name }}</td><td>{{ $l->from_date->format('d M') }} → {{ $l->to_date->format('d M Y') }}</td><td>{{ $l->days }}</td><td><span class="tag {{ $l->status=='approved'?'g':'r' }}">{{ ucfirst($l->status) }}</span></td><td>{{ $l->decided_by }}</td></tr>@empty<tr><td colspan="5">Nothing yet.</td></tr>@endforelse</table>{{ $history->links() }}</div>@endsection

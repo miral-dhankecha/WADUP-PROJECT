@@ -1,0 +1,5 @@
+@extends('layouts.portal')@section('title','Categories')@section('content')
+<form class="filters" method="post" action="{{ url('admin/categories') }}">@csrf<input name="name" placeholder="New category" required><select name="station">@foreach(config('celestial.stations') as $k=>$n)<option value="{{ $k }}">{{ $n }}</option>@endforeach</select><button class="btn">Add Category</button></form>
+<div class="panel"><h3>🏷️ Menu categories &amp; kitchens</h3><p class="note">Each category is cooked by one kitchen station. When a dish is ordered it goes straight to that station's chef.</p></div>
+<div class="panel tw"><table><tr><th>Category</th><th>Kitchen station</th><th>Items</th><th>Available</th><th>Avg. price</th><th></th></tr>
+@foreach($rows as $r)<tr><td><b>{{ $r['name'] }}</b></td><td>{{ $r['station'] }}</td><td>{{ $r['total'] }}</td><td><span class="tag {{ $r['avail']==$r['total']?'g':'o' }}">{{ $r['avail'] }}/{{ $r['total'] }}</span></td><td>₹{{ $r['avg'] }}</td><td><a class="btn sm" href="{{ url('admin/menu?cat='.urlencode($r['name'])) }}">View items</a></td></tr>@endforeach</table></div>@endsection

@@ -1,0 +1,12 @@
+@extends('layouts.portal')@section('title','My Leave & Attendance')@section('content')
+@php $min=config('celestial.min_attendance');@endphp
+<div class="grid2"><div class="panel" style="text-align:center"><h3>📊 My Attendance — {{ now()->format('F Y') }}</h3><div class="donut" data-p="{{ $stats['pct'] }}" style="--p:{{ $stats['pct'] }}"><b>{{ $stats['pct'] }}%</b></div>
+<p class="note">{{ $stats['work'] }} working days this month · {{ $stats['used'] }} leave day(s) taken. Minimum attendance required: <b>{{ $min }}%</b>.</p></div>
+<div class="panel" style="text-align:center"><h3>👥 Team Today</h3><div class="donut" data-p="{{ $team['pct'] }}" style="--p:{{ $team['pct'] }}"><b>{{ $team['pct'] }}%</b></div><p class="note">Only <b>{{ $team['cap'] }}</b> of {{ $team['total'] }} staff (25%) can be on leave on one day, so 75% attendance is always maintained.</p></div></div>
+<div class="grid2"><div class="panel"><h3>📝 Apply for Leave</h3><form method="post" action="{{ url('staff/leave') }}">@csrf<div class="inl"><label style="flex:1 1 150px">📅 From<input type="date" name="from_date" min="{{ today()->toDateString() }}" value="{{ old('from_date') }}"></label><label style="flex:1 1 150px">📅 To<input type="date" name="to_date" min="{{ today()->toDateString() }}" value="{{ old('to_date') }}"></label></div>
+<select name="type"><option>Casual</option><option>Sick</option><option>Emergency</option></select><textarea name="reason" rows="2" placeholder="Reason for leave">{{ old('reason') }}</textarea><button class="btn">Send request</button></form>
+<p class="note">Tuesdays and holidays are closed days and are not counted. {{ session('role')=='admin'?'Admin leave is auto-approved if the 25% limit allows.':'Admin must approve before the leave starts.' }}</p></div>
+@include('partials.calendar')</div>
+@include('partials.planner')
+<div class="panel tw"><h3>My requests</h3><table><tr><th>Dates</th><th>Days</th><th>Type</th><th>Reason</th><th>Status</th><th></th></tr>@forelse($rows as $l)<tr><td>{{ $l->from_date->format('d M') }} → {{ $l->to_date->format('d M Y') }}</td><td>{{ $l->days }}</td><td>{{ $l->type }}</td><td>{{ $l->reason }}</td>
+<td><span class="tag {{ ['approved'=>'g','rejected'=>'r','pending'=>'o'][$l->status] }}">{{ ucfirst($l->status) }}</span></td><td>@if($l->status=='pending')<form method="post" action="{{ url('staff/leave/'.$l->id.'/cancel') }}">@csrf<button class="btn sm gray">Cancel</button></form>@endif</td></tr>@empty<tr><td colspan="6">No requests yet.</td></tr>@endforelse</table>{{ $rows->links() }}</div>@endsection

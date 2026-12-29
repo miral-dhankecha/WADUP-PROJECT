@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en" data-def="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield('title','Portal') - Celestial Dynasty</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ asset('css/app.css') }}"><script src="{{ asset('js/theme.js') }}"></script><script src="{{ asset('js/ui.js') }}" defer></script>@yield('head')</head><body>
+@php $role=session('role');$nav=\App\Support\Nav::for($role);$me=\App\Models\Employee::where('emp_id',session('emp'))->first();$in=\App\Models\Attendance::todayFor(session('emp'));$team=\App\Models\Leave::teamToday();$pend=$role=='admin'?\App\Models\Leave::pendingCount():0;@endphp
+<div class="shade"></div><aside><img src="{{ asset('images/logo.png') }}"><div class="rl">{{ $me?->label() }}</div>@foreach($nav as $u=>$n)<a href="{{ url($u) }}" class="{{ request()->path()==$u?'on':'' }}"><span>{{ $n[0] }}</span>{{ $n[1] }}@if($u=='admin/leaves'&&$pend>0)<em class="tag r" style="margin-left:auto;font-style:normal">{{ $pend }}</em>@endif</a>@endforeach
+<a href="{{ url('/') }}" target="_blank"><span>🌐</span>View Website</a><form method="post" action="{{ url('logout') }}">@csrf<button class="lo"><span>🚪</span>Log Out</button></form></aside>
+<main><div class="top"><div style="display:flex;gap:10px;align-items:center"><button class="burger" type="button">☰</button><b>@yield('title','Portal')</b></div>
+<div class="r2"><span class="chip" title="Team attendance today (minimum {{ config('celestial.min_attendance') }}% required)">👥 Attendance today: <b>{{ $team['pct'] }}%</b></span>
+@if($in)<span class="tag g">✔ Checked in</span>@else<form method="post" action="{{ url('staff/checkin') }}">@csrf<button class="btn sm">Check in</button></form>@endif
+@include('partials.theme')<span class="chip">👤 {{ session('name') }} ({{ session('emp') }})</span></div></div><div class="pad">
+@if(session('ok'))<p class="msg ok">{{ session('ok') }}</p>@endif @foreach($errors->all() as $e)<p class="msg err">{{ $e }}</p>@endforeach
+@yield('content')</div></main></body></html>

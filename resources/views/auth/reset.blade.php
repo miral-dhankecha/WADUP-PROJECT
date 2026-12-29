@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en" data-def="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ asset('css/app.css') }}"><script src="{{ asset('js/theme.js') }}"></script><title>Reset Password</title></head>
+<body class="auth"><div class="tr">@include('partials.theme')</div><div class="card"><img src="{{ asset('images/logo.png') }}" class="authlogo"><h1>Reset Password</h1>
+<p class="note">Needs a letter, a number and a special character (@ $ ! % * # ?)</p>@foreach($errors->all() as $e)<p class="msg err">{{ $e }}</p>@endforeach
+<form method="post">@csrf<input type="password" name="new" placeholder="New Password" required><input type="password" name="new_confirmation" placeholder="Confirm Password" required>
+<div class="row"><button class="btn">CHANGE PASSWORD</button><a href="{{ url('login') }}" class="btn gray">Back to Login</a></div></form></div></body></html>
