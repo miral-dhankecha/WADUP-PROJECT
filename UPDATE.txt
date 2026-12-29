@@ -1,0 +1,3 @@
+UPDATE (scrollbars, calendar, anchors) - no database change needed.
+Copy the folders app, public, resources from this zip into your project folder (Replace files).
+Then in the browser press Ctrl+F5.
